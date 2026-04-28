@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEWGENHELP MVP | TACTICAL HUD</title>
+    <link rel="manifest" href="manifest1.json">
+    <meta name="theme-color" content="#0B0E14">
+
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/deck.gl@8.9.0/dist.min.js"></script>
+    <script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js"></script>
+    <link href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css" rel="stylesheet" />
+    <link rel="stylesheet" href="style1.css">
+</head>
+<body>
+    <div id="offlineBanner">⚡ MESH NETWORK ACTIVE — OFFLINE QUEUE ENGAGED ⚡</div>
+    <div id="toast-container"></div>
+
+    <!-- LOGIN -->
+    <div id="loginScreen">
+        <div class="tech-overlay-box">
+    <p class="disclaimer">THIS WEB IS FOR UNDERSTANDING PURPOSE. THE RESOURCES USED IN THE MAIN PROTOTYPE ARE:</p>
+    
+    <div class="tech-grid">
+        <div class="tech-cat"><strong>Frontend & UI:</strong> HTML5/CSS3 (Glassmorphism, HUD glitch), Montserrat, Playfair Display, Phosphor Icons.</div>
+        <div class="tech-cat"><strong>Mapping & Spatial:</strong> Deck.gl (WebGL2 Visualization), MapLibre GL (Vector tiles).</div>
+        <div class="tech-cat"><strong>Backend & AI:</strong> Firebase Realtime Database, Gemini API (Ethical Logic), TensorFlow.js, Chart.js.</div>
+        <div class="tech-cat"><strong>PWA & Offline:</strong> Service Workers (Caching), Manifest (Mobile), LocalStorage.</div>
+        <div class="tech-cat"><strong>Utilities:</strong> Html2Canvas, jsPDF, Web Audio API.</div>
+    </div>
+</div>
+        <div class="login-card">
+            <h1>NEWGEN<span>HELP</span></h1>
+            <div class="sub">TACTICAL HUD · MVP</div>
+
+            <label>Node ID</label>
+            <input id="loginName" type="text" placeholder="ALPHA_01" maxlength="20" autocomplete="off">
+
+            <label>Security PIN (4 digits)</label>
+            <input id="loginPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+
+            <div class="row">
+                <div>
+                    <label>Role</label>
+                    <select id="loginRole">
+                        <option value="volunteer">Volunteer</option>
+                        <option value="donor">Donor</option>
+                        <option value="org">Organization</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Capacity</label>
+                    <select id="loginVehicle">
+                        <option value="foot">On Foot</option>
+                        <option value="bike">Bike</option>
+                        <option value="car">Car</option>
+                        <option value="truck">Truck</option>
+                    </select>
+                </div>
+            </div>
+
+            <label>Specialty</label>
+            <select id="loginSkill">
+                <option value="general">General Relief</option>
+                <option value="medical">Medical / First Aid</option>
+                <option value="rescue">Rescue</option>
+                <option value="logistics">Logistics</option>
+            </select>
+
+            <button class="btn" id="loginBtn">INITIALIZE NODE</button>
+        </div>
+    </div>
+      
+    <!-- APP -->
+    <div id="app">
+        <header>
+           
+            <div>
+                <span class="logo">NEWGEN<span>HELP</span> <small id="nodeLabel">— NODE</small></span>
+            </div>
+            <div id="stats-ribbon">
+                <span class="pill">SIGNAL <b id="signalStatus">LOCKED</b></span>
+                <span class="pill">NODES <b id="nodeCount">0</b></span>
+                <span class="pill">REQS <b id="reqCount">0</b></span>
+                <span class="pill">QUEUE <b id="queueCount">0</b></span>
+                <span class="pill danger" id="chaosIndicator" style="display:none;">⚠ CHAOS <b>ACTIVE</b></span>
+            </div>
+            <div class="header-actions">
+                <button class="chaos" id="chaosBtn">🚨 CHAOS</button>
+                <button id="logoutBtn">DISCONNECT</button>
+            </div>
+        </header>
+<div class="tech-info-overlay">
+    <p style="color: #4ADE80; font-weight: 900; font-size: 11px; margin-bottom: 8px;">
+        THIS WEB IS FOR THE VISUAL UNDERSTANDING PURPOSE,THE BUTTONS WONT WORK AS IT IS A FAKE SENARIO TO UNDERSTAND THE SITUATION.FOR PROPER TESTING VISIT THE MAIN PROTOTYPE LINK https://nithishforgsc.github.io/NEWGENHELP/ 
+ THE RESOURCES WE USED IN THE MAIN PROTOTYPE IS:
+    </p>
+    <div style="font-size: 10px; color: #8A94A6; line-height: 1.4; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div>
+            <b>Frontend:</b> HTML5/CSS3, Glassmorphism, HUD glitch, Montserrat, Playfair Display, Phosphor Icons.<br>
+            <b>Spatial:</b> Deck.gl (WebGL2), MapLibre GL.<br>
+            <b>Backend:</b> Firebase Realtime Database, Firebase SDK v10.
+        </div>
+        <div>
+            <b>AI/Analytics:</b> Gemini API (Ethical Logic), TensorFlow.js, Chart.js.<br>
+            <b>PWA:</b> Service Workers, Web App Manifest, LocalStorage.<br>
+            <b>Utilities:</b> Html2Canvas, jsPDF, Web Audio API.
+        </div>
+    </div>
+</div>
+        <div class="tabs">
+            <button class="tab active" data-panel="feed">📡 LIVE FEED</button>
+            <button class="tab" data-panel="signal">🆘 SIGNAL UPLINK</button>
+            <button class="tab" data-panel="supply">📦 SUPPLY CACHE</button>
+            <button class="tab" data-panel="engine">🧠 DECISION ENGINE</button>
+            <button class="tab" data-panel="dashboard">📊 ANALYTICS</button>
+        </div>
+
+        <main>
+    
+            <div id="map-wrapper">
+                <div id="map"></div>
+                <canvas id="deck-canvas"></canvas>
+
+                <div class="map-overlay">
+                    <button class="primary" id="lockSignalBtn">📍 LOCK SIGNAL ANCHOR</button>
+                    <button id="centerSelfBtn">🎯 CENTER ON ME</button>
+                </div>
+
+                <div class="map-legend">
+                    <div class="row-l"><span class="dot" style="background:#4ADE80"></span>Your Node</div>
+                    <div class="row-l"><span class="dot" style="background:#F87171"></span>High Urgency</div>
+                    <div class="row-l"><span class="dot" style="background:#FBBF24"></span>Medium</div>
+                    <div class="row-l"><span class="dot" style="background:#fff"></span>Critical</div>
+                    <div class="row-l"><span class="dot" style="background:#60a5fa"></span>Supply</div>
+                </div>
+            </div>
+
+            <aside id="sidebar">
+                <!-- LIVE FEED -->
+                <div class="panel active" id="panel-feed">
+                    <div class="card">
+                        <h3>SWARM INTELLIGENCE FEED</h3>
+                        <div id="feed-list">
+                            <div class="empty-state">Awaiting data packets from mesh…</div>
+                        </div>
+                    </div>
+                </div>
+             
+
+                <!-- SIGNAL UPLINK -->
+                <div class="panel" id="panel-signal">
+                    <div class="card">
+                        <h3>BROADCAST DISTRESS SIGNAL</h3>
+                        <form id="reqForm">
+                            <label>What do you need?</label>
+                            <input id="reqItem" type="text" placeholder="Water, blankets, medical..." required>
+
+                            <label>Quantity / Detail</label>
+                            <input id="reqQty" type="text" placeholder="e.g. 20 bottles, 3 people">
+
+                            <label>Urgency</label>
+                            <div class="urgency-row" id="reqUrgency">
+                                <button type="button" data-u="low">LOW</button>
+                                <button type="button" data-u="medium" class="sel medium">MED</button>
+                                <button type="button" data-u="high">HIGH</button>
+                                <button type="button" data-u="critical">CRIT</button>
+                            </div>
+
+                            <label>Notes (optional)</label>
+                            <textarea id="reqNotes" placeholder="Conditions, access, contact..."></textarea>
+
+                            <button class="btn" type="submit">📡 BROADCAST</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- SUPPLY CACHE -->
+                <div class="panel" id="panel-supply">
+                    <div class="card">
+                        <h3>OFFER SUPPLY CACHE</h3>
+                        <form id="donForm">
+                            <label>Resource Type</label>
+                            <input id="donItem" type="text" placeholder="Food, water, blankets..." required>
+
+                            <label>Quantity Available</label>
+                            <input id="donQty" type="text" placeholder="e.g. 50 meals" required>
+
+                            <label>Pickup / Drop Notes</label>
+                            <textarea id="donNotes" placeholder="Where, when, contact..."></textarea>
+
+                            <button class="btn" type="submit">📦 LIST CACHE</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- DECISION ENGINE -->
+                <div class="panel" id="panel-engine">
+                    <div class="card">
+                        <h3>PRIORITIZED MISSIONS</h3>
+                        <div style="font-size:0.7rem;color:var(--muted);letter-spacing:1px;margin-bottom:10px;">
+                            Ranked by <b style="color:var(--accent)">urgency × distance × age</b>
+                        </div>
+                        <div id="engine-list">
+                            <div class="empty-state">No missions in range.</div>
+                        </div>
+                    </div>
+                </div>
+                
+
+                <!-- DASHBOARD -->
+                <div class="panel" id="panel-dashboard">
+                    <div class="card">
+                        <h3>NODE STATS</h3>
+                        <div class="stat-grid">
+                            <div class="stat"><div class="num" id="myMissions">0</div><div class="label">Completed</div></div>
+                            <div class="stat"><div class="num" id="myPoints">0</div><div class="label">Reputation</div></div>
+                            <div class="stat"><div class="num" id="myStreak">0</div><div class="label">Streak</div></div>
+                            <div class="stat"><div class="num" id="myTrust">100</div><div class="label">Trust Score</div></div>
+                        </div>
+                        <div style="font-size:0.7rem;color:var(--muted);letter-spacing:1px;margin-bottom:6px;">TRUST</div>
+                        <div class="bar"><div class="bar-fill" id="trustBar" style="width:100%"></div></div>
+                    </div>
+
+                    <div class="card">
+                        <h3>NETWORK PULSE</h3>
+                        <div class="list-item">Active Nodes <b id="netNodes">0</b></div>
+                        <div class="list-item">Open Requests <b id="netReqs">0</b></div>
+                        <div class="list-item">Available Supplies <b id="netDons">0</b></div>
+                        <div class="list-item">Resolved Today <b id="netResolved">0</b></div>
+                    </div>
+                    
+
+                    <div class="card">
+                        <h3>TOP NODES</h3>
+                        <div id="leaderboard">
+                            <div class="empty-state">No data yet.</div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <script type="module" src="script1.js"></script>
+</body>
+</html>
